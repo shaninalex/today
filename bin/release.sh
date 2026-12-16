@@ -11,7 +11,7 @@
 set -euo pipefail
 
 bump="${1:-minor}"
-release_branch="main"
+release_branch="master"
 
 die() { echo "release: $*" >&2; exit 1; }
 

@@ -1,7 +1,14 @@
 #!/usr/bin/env bash
-# Create an annotated release tag vX.Y.Z on the current commit of main.
+# Create an annotated release tag vX.Y.Z on the current commit of master.
 #
 #   bin/release.sh [patch|minor|major|X.Y.Z]   (default: minor)
+#
+# Give an explicit version without the "v" prefix: bin/release.sh 0.0.1.
+# With no tags yet the current version counts as 0.0.0, so "patch" gives
+# v0.0.1 and "minor" gives v0.1.0.
+#
+# Requires: being on master, a clean working tree, master pushed and equal to
+# origin/master, and HEAD not tagged yet.
 #
 # The tag is created locally only. Push it yourself:
 #   git push origin vX.Y.Z
@@ -32,8 +39,7 @@ existing="$(git tag --points-at HEAD --list 'v[0-9]*')"
 [[ -z "$existing" ]] || die "HEAD is already tagged: $existing"
 
 # --- current version ---------------------------------------------------------
-# Highest semver tag in the repository, with or without the "v" prefix
-# (tags before v0.42.0 were created without it).
+# Highest semver tag in the repository (a tag without the "v" prefix counts too).
 current="$(git tag --list --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -n1 || true)"
 current="${current#v}"
 current="${current:-0.0.0}"

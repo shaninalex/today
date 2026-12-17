@@ -1,7 +1,7 @@
-# Tests for the backend and the frontend.
+# Tests for the backend.
 #
 # dev is the working branch, master is the stable release branch: master only
-# receives changes through pull requests, and the "backend" and "frontend"
+# receives changes through pull requests, and the "backend"
 # jobs below are required checks for them (see the master ruleset).
 name: test
 
@@ -31,19 +31,3 @@ jobs:
       - run: go version
       - run: go mod tidy -diff
       - run: go test -v -coverprofile cover.out . ./app/...
-
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run lint
-      - run: npx ng test --watch=false

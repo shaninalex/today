@@ -1,2 +1,4 @@
 bin/today
 cover.out
+config/config.yml
+.env

@@ -6,6 +6,8 @@ import (
 	"io"
 	"net/http"
 	"time"
+
+	"github.com/shaninalex/today/app/platform/utils"
 )
 
 type TodayInHistory struct {
@@ -39,4 +41,19 @@ func (s *TodayInHistory) GetData(t time.Time) (any, error) {
 	}
 
 	return result, nil
+}
+
+type TodayInHistoryProvider struct {
+	p *TodayInHistory
+}
+
+func NewTodayInHistoryProvider(opt map[string]any) *TodayInHistoryProvider {
+	return &TodayInHistoryProvider{
+		p: NewTodayInHistory(),
+	}
+}
+func (s *TodayInHistoryProvider) Name() string { return "today_in_history" }
+func (s *TodayInHistoryProvider) RequestData() (any, error) {
+	// return s.p.GetData(time.Now())
+	return utils.ReadJson[any]("./resources/response_examples/today-in-history.json")
 }

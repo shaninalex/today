@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/shaninalex/today/app/platform/secure"
+	"github.com/shaninalex/today/app/platform/utils"
 )
 
 type Weather struct {
@@ -25,7 +26,6 @@ func NewWeather() *Weather {
 }
 
 func (s *Weather) GetData(q string) (any, error) {
-	// current := "49.4105227,26.9128588"
 	url := fmt.Sprintf("https://api.weatherapi.com/v1/current.json?key=%s&q=%s", s.key.Reveal(), q)
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
@@ -49,4 +49,19 @@ func (s *Weather) GetData(q string) (any, error) {
 	}
 
 	return result, nil
+}
+
+type WeatherProvider struct {
+	p *Weather
+}
+
+func NewWeatherProvider(opt map[string]any) *WeatherProvider {
+	return &WeatherProvider{
+		p: NewWeather(),
+	}
+}
+func (s *WeatherProvider) Name() string { return "weather" }
+func (s *WeatherProvider) RequestData() (any, error) {
+	// return s.p.GetData("49.4105227,26.9128588")
+	return utils.ReadJson[any]("./resources/response_examples/weather.json")
 }

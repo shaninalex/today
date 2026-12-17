@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+
+	"github.com/shaninalex/today/app/platform/utils"
 )
 
 type Horoscope struct {
@@ -35,4 +37,19 @@ func (s *Horoscope) GetData() (any, error) {
 	}
 
 	return result, nil
+}
+
+type HoroscopeProvider struct {
+	p *Horoscope
+}
+
+func NewHoroscopeProvider(opt map[string]any) *HoroscopeProvider {
+	return &HoroscopeProvider{
+		p: NewHoroscope(),
+	}
+}
+func (s *HoroscopeProvider) Name() string { return "horoscope" }
+func (s *HoroscopeProvider) RequestData() (any, error) {
+	// return s.p.GetData()
+	return utils.ReadJson[any]("./resources/response_examples/horoscope.json")
 }

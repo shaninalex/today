@@ -1,0 +1,33 @@
+# Tests for the backend.
+#
+# dev is the working branch, master is the stable release branch: master only
+# receives changes through pull requests, and the "backend"
+# jobs below are required checks for them (see the master ruleset).
+name: test
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+    branches: [dev, master]
+  workflow_dispatch:
+
+# A newer push to the same branch or PR cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go version
+      - run: go mod tidy -diff
+      - run: go test -v -coverprofile cover.out . ./app/...

@@ -1,13 +1,23 @@
 package main
 
 import (
-	"fmt"
+	"encoding/json"
+	"os"
 
-	"github.com/shaninalex/today"
+	"github.com/shaninalex/today/app/providers"
 )
 
 func main() {
-	fmt.Println(today.Version)
-	fmt.Println(today.Commit)
-	fmt.Println(today.BuildDate)
+	registry := providers.DefaultRegistry()
+	data := registry.Traverse()
+
+	f, _ := os.Create("./result.json")
+	defer f.Close()
+
+	j, err := json.MarshalIndent(data, "", "\t")
+	f.Write(j)
+
+	if err != nil {
+		panic(err)
+	}
 }

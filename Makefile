@@ -8,12 +8,9 @@ BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 PKG     := github.com/shaninalex/today
 LDFLAGS := -X $(PKG).Version=$(VERSION) -X $(PKG).Commit=$(COMMIT) -X $(PKG).BuildDate=$(BUILD_DATE)
 
-.PHONY: build build-backend version release migrate run run_frontend init
+.PHONY: build build-backend version release
 
-# resources/ is embedded into the binary: build the frontend into
-# resources/assets first, or the result serves no UI.
 build:
-	yarn --cwd=./frontend build
 	$(MAKE) build-backend
 
 build-backend:

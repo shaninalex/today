@@ -7,8 +7,9 @@ BUILD_DATE ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 PKG     := github.com/shaninalex/today
 LDFLAGS := -X $(PKG).Version=$(VERSION) -X $(PKG).Commit=$(COMMIT) -X $(PKG).BuildDate=$(BUILD_DATE)
+COMPOSE := docker compose -f dev/docker-compose.yml
 
-.PHONY: build build-backend version release
+.PHONY: build build-backend version release up
 
 build:
 	$(MAKE) build-backend
@@ -22,3 +23,6 @@ version:
 # make release BUMP=patch|minor|major (default: minor) or BUMP=1.2.3
 release:
 	./bin/release.sh $(or $(BUMP),minor)
+
+up:
+	$(COMPOSE) up -d --build --wait

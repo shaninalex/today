@@ -1,0 +1,171 @@
+package partials
+
+var themeSwitcherScriptHandle = templ.NewOnceHandle()
+
+templ ThemeHeadScript() {
+	<script>
+		(() => {
+			try {
+				const stored = localStorage.getItem('theme');
+				const mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+				const resolved = mode === 'system'
+					? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+					: mode;
+				document.documentElement.setAttribute('data-bs-theme', resolved);
+			} catch (_) {}
+		})();
+	</script>
+}
+
+templ ThemeSwitcher() {
+	<button
+		class="btn-outline btn-icon theme-secondary"
+		type="button"
+		data-theme-switcher
+		data-bs-toggle="menu"
+		data-bs-placement="bottom-end"
+		aria-expanded="false"
+		aria-label="Toggle theme (System)"
+	>
+		<svg data-theme-icon="light" class="d-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="4"></circle>
+			<path d="M12 2v2"></path>
+			<path d="M12 20v2"></path>
+			<path d="m4.93 4.93 1.41 1.41"></path>
+			<path d="m17.66 17.66 1.41 1.41"></path>
+			<path d="M2 12h2"></path>
+			<path d="M20 12h2"></path>
+			<path d="m6.34 17.66-1.41 1.41"></path>
+			<path d="m19.07 4.93-1.41 1.41"></path>
+		</svg>
+		<svg data-theme-icon="dark" class="d-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+		</svg>
+		<svg data-theme-icon="system" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<rect width="20" height="14" x="2" y="3" rx="2"></rect>
+			<path d="M8 21h8"></path>
+			<path d="M12 17v4"></path>
+		</svg>
+	</button>
+	<div class="menu" aria-label="Theme">
+		<button type="button" class="menu-item d-flex align-items-center gap-2" data-bs-theme-value="light" aria-pressed="false">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<circle cx="12" cy="12" r="4"></circle>
+				<path d="M12 2v2"></path>
+				<path d="M12 20v2"></path>
+				<path d="m4.93 4.93 1.41 1.41"></path>
+				<path d="m17.66 17.66 1.41 1.41"></path>
+				<path d="M2 12h2"></path>
+				<path d="M20 12h2"></path>
+				<path d="m6.34 17.66-1.41 1.41"></path>
+				<path d="m19.07 4.93-1.41 1.41"></path>
+			</svg>
+			<span>Light</span>
+		</button>
+		<button type="button" class="menu-item d-flex align-items-center gap-2" data-bs-theme-value="dark" aria-pressed="false">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+			</svg>
+			<span>Dark</span>
+		</button>
+		<button type="button" class="menu-item d-flex align-items-center gap-2 active" data-bs-theme-value="system" aria-pressed="true">
+			<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<rect width="20" height="14" x="2" y="3" rx="2"></rect>
+				<path d="M8 21h8"></path>
+				<path d="M12 17v4"></path>
+			</svg>
+			<span>System</span>
+		</button>
+	</div>
+	@themeSwitcherScriptHandle.Once() {
+		<script>
+			(() => {
+				const STORAGE_KEY = 'theme';
+				const VALID_THEMES = ['light', 'dark', 'system'];
+				const LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
+				const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+				const getStoredTheme = () => {
+					try {
+						const value = localStorage.getItem(STORAGE_KEY);
+						return VALID_THEMES.includes(value) ? value : 'system';
+					} catch (_) {
+						return 'system';
+					}
+				};
+
+				const setStoredTheme = (theme) => {
+					try {
+						localStorage.setItem(STORAGE_KEY, theme);
+					} catch (_) {}
+				};
+
+				const resolveTheme = (theme) => {
+					if (theme === 'system') {
+						return mediaQuery.matches ? 'dark' : 'light';
+					}
+					return theme;
+				};
+
+				const applyTheme = (theme) => {
+					document.documentElement.setAttribute('data-bs-theme', resolveTheme(theme));
+				};
+
+				const updateSwitcherUI = (theme) => {
+					document.querySelectorAll('[data-theme-switcher]').forEach((switcher) => {
+						switcher.setAttribute('aria-label', `Toggle theme (${LABELS[theme]})`);
+						switcher.querySelectorAll('[data-theme-icon]').forEach((icon) => {
+							icon.classList.toggle('d-none', icon.getAttribute('data-theme-icon') !== theme);
+						});
+					});
+
+					document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
+						const isActive = btn.getAttribute('data-bs-theme-value') === theme;
+						btn.classList.toggle('active', isActive);
+						btn.setAttribute('aria-pressed', String(isActive));
+					});
+				};
+
+				const sync = () => {
+					const current = getStoredTheme();
+					applyTheme(current);
+					updateSwitcherUI(current);
+				};
+
+				const init = () => {
+					sync();
+
+					document.querySelectorAll('[data-bs-theme-value]').forEach((btn) => {
+						btn.addEventListener('click', () => {
+							const selected = btn.getAttribute('data-bs-theme-value');
+							if (!VALID_THEMES.includes(selected)) {
+								return;
+							}
+							setStoredTheme(selected);
+							applyTheme(selected);
+							updateSwitcherUI(selected);
+						});
+					});
+
+					mediaQuery.addEventListener('change', () => {
+						if (getStoredTheme() === 'system') {
+							applyTheme('system');
+						}
+					});
+
+					window.addEventListener('storage', (event) => {
+						if (event.key === STORAGE_KEY) {
+							sync();
+						}
+					});
+				};
+
+				if (document.readyState === 'loading') {
+					document.addEventListener('DOMContentLoaded', init);
+				} else {
+					init();
+				}
+			})();
+		</script>
+	}
+}

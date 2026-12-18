@@ -1,6 +1,7 @@
 package providers
 
 import (
+	"errors"
 	"log"
 	"sync"
 )
@@ -14,18 +15,27 @@ type Registry struct {
 	registry map[string]Provider
 }
 
-func NewRegistry() Registry {
-	return Registry{
+func NewRegistry() *Registry {
+	return &Registry{
 		registry: map[string]Provider{},
 	}
 }
 
-func DefaultRegistry() Registry {
+func DefaultRegistry() *Registry {
 	r := NewRegistry()
 	r.Add(NewWeatherProvider(map[string]any{}))
 	r.Add(NewHoroscopeProvider(map[string]any{}))
 	r.Add(NewTodayInHistoryProvider(map[string]any{}))
 	return r
+}
+
+func (s *Registry) Get(name string) (Provider, error) {
+	p, ok := s.registry[name]
+	if !ok {
+		log.Printf("Data provider \"%s\" was not found.", name)
+		return nil, errors.New("Data provider not found")
+	}
+	return p, nil
 }
 
 func (s *Registry) Add(p Provider) {

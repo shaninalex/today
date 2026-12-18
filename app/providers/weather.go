@@ -18,7 +18,7 @@ type Weather struct {
 func NewWeather() *Weather {
 	key := os.Getenv("WEATHER_API_KEY")
 	if key == "" {
-		panic("WEATHER_API_KEY was not provided or empty")
+		panic("WEATHER_API_KEY was not provided or empty") // TODO: remove panic
 	}
 	return &Weather{
 		key: secure.Secret(key),

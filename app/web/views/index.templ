@@ -1,0 +1,20 @@
+package views
+
+import "github.com/shaninalex/today/app/web/widgets"
+
+
+templ Index(widgets *widgets.WidgetRegistry) {
+	@root() {
+		<div class="container">
+			<h1>Home page</h1>
+
+			<div class="row">
+				for _, widget := range widgets.Widgets() {
+					<div class="col-12 md:col-6">
+						@widget
+					</div>
+				}
+			</div>
+		</div>
+	}
+}

@@ -1,0 +1,19 @@
+package widgets
+
+
+templ (s *WeatherWidget) Template(data string, err error) {
+	<div class="card">
+		<div class="card-header text-capitalize">
+			{s.Name()}
+		</div>
+		<div class="card-body">
+			if err != nil {
+				<div class="alert theme-danger" role="alert">
+					<p>{err.Error()}</p>
+				</div>
+			} else {
+				<p>{data}</p>
+			}
+		</div>
+	</div>
+}
